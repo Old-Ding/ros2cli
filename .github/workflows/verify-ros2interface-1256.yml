@@ -1,6 +1,9 @@
 name: Verify ros2interface PR 1256
 
 on:
+  push:
+    branches:
+      - codex/verify-ros2cli-1256
   workflow_dispatch:
 
 jobs:
