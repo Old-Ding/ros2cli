@@ -1,0 +1,27 @@
+name: Verify ros2interface PR 1256
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: ros:rolling-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test ros2interface
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y python3-colcon-common-extensions python3-rosdep
+          rosdep update
+          mkdir -p /tmp/colcon_ws/src
+          ln -s "$GITHUB_WORKSPACE" /tmp/colcon_ws/src/ros2cli
+          cd /tmp/colcon_ws
+          source /opt/ros/rolling/setup.bash
+          rosdep install --from-paths src --ignore-src -r -y
+          colcon build --packages-up-to ros2cli_test_interfaces ros2interface --event-handlers console_direct+
+          source install/setup.bash
+          colcon test --packages-select ros2interface --event-handlers console_direct+
+          colcon test-result --verbose
